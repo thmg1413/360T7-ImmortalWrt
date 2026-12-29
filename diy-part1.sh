@@ -20,15 +20,24 @@
 #sed -i '$a src-git helloworld https://github.com/P3TERX/helloworld' feeds.conf.default
 
 # ---------------------------------------------------------
-# PassWall 官方最新源（含 luci + sing-box/xray 等核心）
-# 必须插到 feeds.conf.default 顶部，才能覆盖内置 feeds 里的旧版包
-# 参考：https://github.com/Openwrt-Passwall/openwrt-passwall
+# KWall 官方源（kiddin9/openwrt-kwall）
+# 仓库内同时提供 luci-app-kwall + sing-box-extended 两个包。
+# sing-box-extended 声明 PROVIDES:=sing-box，与 passwall_packages 里的
+# sing-box 属于互斥实现，只能留一个；因为已改用 KWall，PassWall 与
+# Nikki 的 feed 一并移除，避免包索引里出现重复的 sing-box 提供者。
+# 参考：https://github.com/kiddin9/openwrt-kwall
 # ---------------------------------------------------------
-if ! grep -q '^src-git passwall_luci ' feeds.conf.default; then
-  sed -i '1i src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main' feeds.conf.default
-fi
-if ! grep -q '^src-git passwall_packages ' feeds.conf.default; then
-  sed -i '1i src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' feeds.conf.default
+if ! grep -q '^src-git kwall ' feeds.conf.default; then
+  sed -i '1i src-git kwall https://github.com/kiddin9/openwrt-kwall.git;main' feeds.conf.default
 fi
 
-echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> "feeds.conf.default"
+# 移除不再编译的 Nikki / PassWall feed（幂等）
+sed -i '/^src-git nikki /d' feeds.conf.default
+sed -i '/^src-git passwall_luci /d' feeds.conf.default
+sed -i '/^src-git passwall_packages /d' feeds.conf.default
+
+if ! grep -q '^src-git kwall ' feeds.conf.default; then
+  echo "ERROR: kwall feed not found in feeds.conf.default" >&2
+  exit 1
+fi
+echo "kwall feed ready, nikki/passwall feeds removed"

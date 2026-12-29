@@ -44,8 +44,8 @@ PYTHON
 #sed -i 's/OpenWrt/360T7/g' package/base-files/files/bin/config_generate
 
 # ---------------------------------------------------------
-# PassWall 新版内核适配
-# sing-box 1.14.4、geoview 0.2.9 的 go.mod 要求 Go >= 1.25，
+# 新版 Go 内核适配（sing-box-extended / KWall）
+# sing-box-extended 1.14.10 等包的 go.mod 要求 Go >= 1.24/1.25，
 # 而本源码树自带 Go 1.23.12（构建时报
 # "go.mod requires go >= 1.25.0 (running go 1.23.12; GOTOOLCHAIN=local)"）。
 # 打开 GOTOOLCHAIN=auto，让 go 自动拉取 go.mod 要求的工具链。
@@ -57,7 +57,7 @@ if [ -f "$GOLANG_PKG_MK" ]; then
     echo "ERROR: failed to patch GOTOOLCHAIN in $GOLANG_PKG_MK" >&2
     exit 1
   fi
-  echo "GOTOOLCHAIN=auto patched for PassWall kernels"
+  echo "GOTOOLCHAIN=auto patched for sing-box-extended kernel"
 else
   echo "ERROR: $GOLANG_PKG_MK not found" >&2
   exit 1
