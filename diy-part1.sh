@@ -41,3 +41,25 @@ if ! grep -q '^src-git kwall ' feeds.conf.default; then
   exit 1
 fi
 echo "kwall feed ready, nikki/passwall feeds removed"
+
+# ---------------------------------------------------------
+# Vantage 主题源（anothaDev/luci-theme-vantage）
+# 一个仓库带多个包：luci-theme-vantage（主题）、luci-app-vantage（实时
+# 仪表盘首页）、以及可选的 aps / tailscale / traffic / updater 附加包。
+# 官方声明支持 OpenWrt 25.12 与 24.10，与当前 24.10 源码树匹配。
+# 主题自带 uci-defaults，全新安装时会自动把 luci.main.mediaurlbase
+# 指向 /luci-static/vantage，无需额外设置默认主题。
+# 参考：https://github.com/anothaDev/luci-theme-vantage
+# ---------------------------------------------------------
+if ! grep -q '^src-git vantage ' feeds.conf.default; then
+  echo 'src-git vantage https://github.com/anothaDev/luci-theme-vantage.git;main' >> feeds.conf.default
+fi
+
+# 移除已弃用的 Argon 主题 feed（若有）
+sed -i '/^src-git argon /d' feeds.conf.default
+
+if ! grep -q '^src-git vantage ' feeds.conf.default; then
+  echo "ERROR: vantage feed not found in feeds.conf.default" >&2
+  exit 1
+fi
+echo "vantage feed ready, argon theme feed removed"
